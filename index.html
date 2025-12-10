@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>粤语作业 - 日期、时间与排序</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif; }
+        body { background-color: #f8f9fa; color: #333; line-height: 1.6; padding: 20px; max-width: 1000px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 30px; padding: 20px; background: linear-gradient(135deg, #1a73e8 0%, #6c8ef5 100%); color: white; border-radius: 15px; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1); }
+        h1 { font-size: 2.2rem; margin-bottom: 10px; }
+        .subtitle { font-size: 1.1rem; opacity: 0.9; }
+        .instructions { background-color: white; padding: 20px; border-radius: 10px; margin-bottom: 25px; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08); border-left: 5px solid #1a73e8; }
+        .instructions h2 { color: #1a73e8; margin-bottom: 10px; font-size: 1.5rem; }
+        .instructions ul { padding-left: 20px; margin-top: 10px; }
+        .instructions li { margin-bottom: 8px; }
+        .section { background-color: white; padding: 25px; border-radius: 10px; margin-bottom: 30px; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08); }
+        .section-title { display: flex; align-items: center; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #f0f0f0; }
+        .section-number { background-color: #1a73e8; color: white; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 12px; font-weight: bold; }
+        .section h2 { color: #1a73e8; font-size: 1.5rem; }
+        .matching-container { display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; align-items: center; }
+        .left-column, .right-column { display: flex; flex-direction: column; gap: 15px; }
+        .match-item { padding: 15px; border-radius: 8px; border: 2px solid #e0e0e0; cursor: pointer; transition: all 0.3s; text-align: center; font-weight: 500; user-select: none; }
+        .match-item:hover { transform: translateY(-3px); box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1); }
+        .left-column .match-item { background-color: #e8f0fe; border-color: #c6dafc; }
+        .right-column .match-item { background-color: #fce8e6; border-color: #f9c6c2; }
+        .connected { border-color: #34a853 !important; background-color: #e6f4ea !important; }
+        .connector { display: flex; flex-direction: column; align-items: center; justify-content: center; color: #666; font-size: 0.9rem; }
+        .connector-line { width: 100%; height: 2px; background-color: #ddd; margin: 10px 0; }
+        .question { margin-bottom: 25px; padding-bottom: 15px; border-bottom: 1px solid #eee; }
+        .question:last-child { border-bottom: none; }
+        .question-text { font-weight: 600; margin-bottom: 15px; font-size: 1.1rem; }
+        .options { display: flex; flex-direction: column; gap: 12px; }
+        .option { padding: 12px 15px; border-radius: 8px; border: 2px solid #e0e0e0; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; }
+        .option:hover { background-color: #f8f9fa; }
+        .option.selected { border-color: #1a73e8; background-color: #e8f0fe; }
+        .option.correct { border-color: #34a853; background-color: #e6f4ea; }
+        .option.incorrect { border-color: #ea4335; background-color: #fce8e6; }
+        .option-letter { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background-color: #f0f0f0; margin-right: 12px; font-weight: bold; }
+        .selected .option-letter { background-color: #1a73e8; color: white; }
+        .recording-section { background-color: #f0f7ff; border-left: 5px solid #1a73e8; }
+        .recording-instructions { margin-bottom: 25px; padding: 15px; background-color: white; border-radius: 8px; }
+        .sentence-card { background-color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05); }
+        .sentence-number { display: inline-block; background-color: #1a73e8; color: white; width: 28px; height: 28px; border-radius: 50%; text-align: center; line-height: 28px; margin-right: 10px; font-weight: bold; }
+        .sentence-text { font-size: 1.2rem; margin-bottom: 10px; color: #333; }
+        .sentence-meaning { color: #666; font-style: italic; font-size: 0.95rem; }
+        .recording-note { background-color: #fff8e1; border-left: 4px solid #ffc107; padding: 15px; margin-top: 20px; border-radius: 8px; }
+        .feedback { padding: 15px; border-radius: 8px; margin-top: 15px; display: none; font-weight: 500; }
+        .correct-feedback { background-color: #e6f4ea; color: #137333; border-left: 4px solid #34a853; }
+        .incorrect-feedback { background-color: #fce8e6; color: #a50e0e; border-left: 4px solid #ea4335; }
+        .submit-container { text-align: center; margin-top: 30px; }
+        .submit-button { background-color: #34a853; color: white; border: none; padding: 15px 40px; border-radius: 8px; font-size: 1.1rem; cursor: pointer; transition: all 0.3s; font-weight: bold; box-shadow: 0 5px 15px rgba(52, 168, 83, 0.3); }
+        .submit-button:hover { background-color: #2e8b47; transform: translateY(-3px); box-shadow: 0 8px 20px rgba(52, 168, 83, 0.4); }
+        .submit-button:active { transform: translateY(0); }
+        .results-container { text-align: center; padding: 30px; display: none; }
+        .results-title { font-size: 1.8rem; margin-bottom: 20px; color: #1a73e8; }
+        .score-display { font-size: 3rem; font-weight: bold; color: #34a853; margin: 20px 0; }
+        .score-message { font-size: 1.2rem; margin-bottom: 30px; color: #666; }
+        .celebration { font-size: 4rem; margin-bottom: 20px; }
+        @media (max-width: 768px) { .matching-container { grid-template-columns: 1fr; gap: 10px; } .connector { display: none; } .section { padding: 15px; } h1 { font-size: 1.8rem; } }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>粤语作业</h1>
+        <p class="subtitle">日期、时间与排序</p>
+    </div>
+    
+    <div class="instructions">
+        <h2>作业说明</h2>
+        <p>请完成以下三个部分的练习：</p>
+        <ul>
+            <li><strong>第一部分：连线匹配</strong> - 将序数词与正确的粤拼连线</li>
+            <li><strong>第二部分：选择正确答案</strong> - 点击选择正确的粤拼或表达方式</li>
+            <li><strong>第三部分：录音练习</strong> - 朗读句子并录音提交给老师</li>
+        </ul>
+        <p>完成所有练习后，点击"提交作业"查看结果。</p>
+    </div>
+    
+    <div class="section">
+        <div class="section-title">
+            <div class="section-number">1</div>
+            <h2>连线匹配 - Match the Ordinal Numbers</h2>
+        </div>
+        
+        <p style="margin-bottom: 20px; color: #666;">将序数词与正确的粤拼连线：</p>
+        
+        <div class="matching-container">
+            <div class="left-column">
+                <div class="match-item" data-id="1">第一名</div>
+                <div class="match-item" data-id="2">第二名</div>
+                <div class="match-item" data-id="3">第三名</div>
+                <div class="match-item" data-id="4">第五名</div>
+            </div>
+            
+            <div class="connector">
+                <div>连线到</div>
+                <div class="connector-line"></div>
+                <div>正确粤拼</div>
+            </div>
+            
+            <div class="right-column">
+                <div class="match-item" data-id="C">dai6 saam1 ming4</div>
+                <div class="match-item" data-id="D">dai6 ng5 ming4</div>
+                <div class="match-item" data-id="A">dai6 jat1 ming4</div>
+                <div class="match-item" data-id="B">dai6 ji6 ming4</div>
+            </div>
+        </div>
+        
+        <div class="feedback incorrect-feedback" id="matching-feedback">
+            请将左侧的序数词与右侧的粤拼正确连线。
+        </div>
+    </div>
+    
+    <div class="section">
+        <div class="section-title">
+            <div class="section-number">2</div>
+            <h2>选择正确答案 - Multiple Choice</h2>
+        </div>
+        
+        <p style="margin-bottom: 20px; color: #666;">点击选择正确的答案：</p>
+        
+        <div class="question">
+            <div class="question-text">1. "第三名"的正确粤拼是：</div>
+            <div class="options">
+                <div class="option" data-correct="false">
+                    <div class="option-letter">A</div>
+                    dai6 saam1 hou6
+                </div>
+                <div class="option" data-correct="true">
+                    <div class="option-letter">B</div>
+                    dai6 saam1 ming4
+                </div>
+                <div class="option" data-correct="false">
+                    <div class="option-letter">C</div>
+                    saam1 ming4
+                </div>
+                <div class="option" data-correct="false">
+                    <div class="option-letter">D</div>
+                    dai6 saam1
+                </div>
+            </div>
+            <div class="feedback incorrect-feedback" id="feedback-1">
+                "第 + 数字 + 名"表示排名，"名"的粤拼是"ming4"。
+            </div>
+        </div>
+        
+        <div class="question">
+            <div class="question-text">2. "二零二五年"的正确粤拼是：</div>
+            <div class="options">
+                <div class="option" data-correct="true">
+                    <div class="option-letter">A</div>
+                    ji6 ling6 ji6 ng5 nin4
+                </div>
+                <div class="option" data-correct="false">
+                    <div class="option-letter">B</div>
+                    ji6 ling6 ji6 si3 nin4
+                </div>
+                <div class="option" data-correct="false">
+                    <div class="option-letter">C</div>
+                    ji6 lin6 ji6 ng5 nin4
+                </div>
+                <div class="option" data-correct="false">
+                    <div class="option-letter">D</div>
+                    ji6 ling6 ji6 ng5 lin4
+                </div>
+            </div>
+            <div class="feedback incorrect-feedback" id="feedback-2">
+                粤语年份通常逐字读，"五"的粤拼是"ng5"，"年"的粤拼是"nin4"。
+            </div>
+        </div>
+        
+        <div class="question">
+            <div class="question-text">3. 今天是星期三，那么【ting1 jat6】是星期几？</div>
+            <div class="options">
+                <div class="option" data-correct="false">
+                    <div class="option-letter">A</div>
+                    sing1 kei4 jat1
+                </div>
+                <div class="option" data-correct="false">
+                    <div class="option-letter">B</div>
+                    sing1 kei4 ji6
+                </div>
+                <div class="option" data-correct="false">
+                    <div class="option-letter">C</div>
+                    sing1 kei4 saam1
+                </div>
+                <div class="option" data-correct="true">
+                    <div class="option-letter">D</div>
+                    sing1 kei4 sei3
+                </div>
+            </div>
+            <div class="feedback incorrect-feedback" id="feedback-3">
+                "ting1 jat6"是"明天"的意思。今天是星期三，明天是星期四，所以是"sing1 kei4 sei3"。
+            </div>
+        </div>
+    </div>
+    
+    <div class="section recording-section">
+        <div class="section-title">
+            <div class="section-number">3</div>
+            <h2>录音练习 - Recording Practice</h2>
+        </div>
+        
+        <div class="recording-instructions">
+            <p>请用粤语朗读以下句子，并录音发送给老师。</p>
+        </div>
+        
+        <div class="sentence-card">
+            <div>
+                <span class="sentence-number">1</span>
+                <span class="sentence-text">ngo5 lo2 zo2 dai6 saam1 ming4</span>
+            </div>
+            <div class="sentence-meaning">(I got third place.)</div>
+        </div>
+        
+        <div class="sentence-card">
+            <div>
+                <span class="sentence-number">2</span>
+                <span class="sentence-text">gam1 nin4 hai6 ji6 ling6 ji6 ng5 nin4</span>
+            </div>
+            <div class="sentence-meaning">(This year is 2025.)</div>
+        </div>
+        
+        <div class="sentence-card">
+            <div>
+                <span class="sentence-number">3</span>
+                <span class="sentence-text">caat1 jyut6 sap6 ng5 hou6 hai6 soeng6 sing1 kei4 luk6</span>
+            </div>
+            <div class="sentence-meaning">(July 15th was last Saturday.)</div>
+        </div>
+        
+        <div class="recording-note">
+            <strong>录音说明：</strong>请使用手机或电脑的录音功能，录制以上三句粤语，然后将录音文件发送给老师。
+        </div>
+    </div>
+    
+    <div class="submit-container">
+        <button class="submit-button" id="submit-btn">提交作业</button>
+    </div>
+    
+    <div class="section results-container" id="results-container">
+        <h2 class="results-title">作业完成!</h2>
+        <div class="celebration" id="celebration-emoji">🎉</div>
+        <div class="score-display" id="score-display">0/7</div>
+        <div class="score-message" id="score-message"></div>
+        <p style="margin-top: 20px; color: #666;">请记得将第三部分的录音发送给老师。</p>
+        <button class="submit-button" style="margin-top: 20px; background-color: #1a73e8;" onclick="location.reload()">再做一次</button>
+    </div>
+    
+    <script>
+        const leftItems = document.querySelectorAll('.left-column .match-item');
+        const rightItems = document.querySelectorAll('.right-column .match-item');
+        const matchingFeedback = document.getElementById('matching-feedback');
+        const correctMatches = { '1': 'A', '2': 'B', '3': 'C', '4': 'D' };
+        let selectedLeft = null, selectedRight = null, matches = {};
+        
+        leftItems.forEach(item => {
+            item.addEventListener('click', function() {
+                leftItems.forEach(i => i.classList.remove('selected'));
+                rightItems.forEach(i => i.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedLeft = this.getAttribute('data-id');
+                if (selectedRight) checkMatch(selectedLeft, selectedRight);
+            });
+        });
+        
+        rightItems.forEach(item => {
+            item.addEventListener('click', function() {
+                rightItems.forEach(i => i.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedRight = this.getAttribute('data-id');
+                if (selectedLeft) checkMatch(selectedLeft, selectedRight);
+            });
+        });
+        
+        function checkMatch(leftId, rightId) {
+            const leftElement = document.querySelector(`.left-column .match-item[data-id="${leftId}"]`);
+            const rightElement = document.querySelector(`.right-column .match-item[data-id="${rightId}"]`);
+            
+            if (correctMatches[leftId] === rightId) {
+                leftElement.classList.add('connected');
+                rightElement.classList.add('connected');
+                leftElement.classList.remove('selected');
+                rightElement.classList.remove('selected');
+                matches[leftId] = rightId;
+                matchingFeedback.textContent = "正确! " + getOrdinalName(leftId) + " 的粤拼是 " + getJyutping(rightId);
+                matchingFeedback.className = "feedback correct-feedback";
+                matchingFeedback.style.display = "block";
+                if (Object.keys(matches).length === 4) matchingFeedback.textContent = "太棒了! 你已正确匹配所有序数词!";
+            } else {
+                matchingFeedback.textContent = "不正确，请再试一次。";
+                matchingFeedback.className = "feedback incorrect-feedback";
+                matchingFeedback.style.display = "block";
+                leftElement.classList.add('incorrect');
+                rightElement.classList.add('incorrect');
+                setTimeout(() => {
+                    leftElement.classList.remove('incorrect', 'selected');
+                    rightElement.classList.remove('incorrect', 'selected');
+                }, 1000);
+            }
+            selectedLeft = null;
+            selectedRight = null;
+        }
+        
+        function getOrdinalName(id) {
+            const ordinalNames = { '1': '第一名', '2': '第二名', '3': '第三名', '4': '第五名' };
+            return ordinalNames[id];
+        }
+        
+        function getJyutping(id) {
+            const jyutpingMap = { 'A': 'dai6 jat1 ming4', 'B': 'dai6 ji6 ming4', 'C': 'dai6 saam1 ming4', 'D': 'dai6 ng5 ming4' };
+            return jyutpingMap[id];
+        }
+        
+        const options = document.querySelectorAll('.option');
+        const questionFeedbacks = document.querySelectorAll('.question .feedback');
+        
+        options.forEach(option => {
+            option.addEventListener('click', function() {
+                const parentQuestion = this.closest('.question');
+                const siblingOptions = parentQuestion.querySelectorAll('.option');
+                siblingOptions.forEach(opt => opt.classList.remove('selected', 'correct', 'incorrect'));
+                this.classList.add('selected');
+                const feedback = parentQuestion.querySelector('.feedback');
+                const isCorrect = this.getAttribute('data-correct') === 'true';
+                if (isCorrect) {
+                    this.classList.add('correct');
+                    feedback.textContent = "正确! 答对了。";
+                    feedback.className = "feedback correct-feedback";
+                } else {
+                    this.classList.add('incorrect');
+                    feedback.className = "feedback incorrect-feedback";
+                    const correctOption = parentQuestion.querySelector('.option[data-correct="true"]');
+                    correctOption.classList.add('correct');
+                }
+                feedback.style.display = "block";
+            });
+        });
+        
+        const submitBtn = document.getElementById('submit-btn');
+        const resultsContainer = document.getElementById('results-container');
+        const scoreDisplay = document.getElementById('score-display');
+        const scoreMessage = document.getElementById('score-message');
+        const celebrationEmoji = document.getElementById('celebration-emoji');
+        
+        submitBtn.addEventListener('click', function() {
+            let matchingScore = 0;
+            for (const leftId in correctMatches) if (matches[leftId] === correctMatches[leftId]) matchingScore++;
+            let mcScore = 0;
+            const selectedOptions = document.querySelectorAll('.option.selected');
+            selectedOptions.forEach(option => { if (option.getAttribute('data-correct') === 'true') mcScore++; });
+            const totalScore = matchingScore + mcScore, maxScore = 7;
+            scoreDisplay.textContent = totalScore + "/" + maxScore;
+            let message = "", emoji = "";
+            if (totalScore === maxScore) { message = "太厉害了! 所有题目都答对了! 你的粤语进步很快!"; emoji = "🎉🏆"; }
+            else if (totalScore >= 6) { message = "做得很好! 大部分题目都答对了，继续加油!"; emoji = "👍🌟"; }
+            else if (totalScore >= 5) { message = "不错! 已经掌握了大部分内容，再复习一下会更好!"; emoji = "👏"; }
+            else if (totalScore >= 3) { message = "基本掌握了，还有一些地方需要加强练习!"; emoji = "💪"; }
+            else { message = "还需要多练习哦，复习一下课堂内容再试试看!"; emoji = "📚"; }
+            scoreMessage.textContent = message;
+            celebrationEmoji.textContent = emoji;
+            document.querySelectorAll('.section, .submit-container, .instructions').forEach(el => el.style.display = 'none');
+            resultsContainer.style.display = 'block';
+            resultsContainer.scrollIntoView({ behavior: 'smooth' });
+        });
+        
+        window.addEventListener('load', function() {
+            matchingFeedback.style.display = "none";
+            questionFeedbacks.forEach(feedback => feedback.style.display = "none");
+        });
+    </script>
+</body>
+</html>
